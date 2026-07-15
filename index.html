@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Workout" />
+<title>5-Month Athletic Build Tracker</title>
+<style>
+:root {
+  --bg: #0f1115;
+  --bg-elev: #171a21;
+  --bg-elev-2: #1f232c;
+  --border: #2a2f3a;
+  --text: #eef0f4;
+  --text-dim: #9aa2b1;
+  --accent: #5eead4;
+  --accent-dim: #2f6f66;
+  --danger: #f87171;
+  --warn: #fbbf24;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+#app { max-width: 720px; margin: 0 auto; padding: 0 0 60px; }
+
+header.top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.title-row h1 { font-size: 17px; margin: 0; font-weight: 600; }
+.title-row .phase { color: var(--accent); font-size: 13px; font-weight: 600; }
+
+.week-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.week-nav button.nav-btn {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.week-nav select {
+  flex: 1;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 8px;
+  font-size: 14px;
+}
+
+.progress-bar {
+  height: 6px;
+  background: var(--bg-elev);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+.progress-bar-fill { height: 100%; background: var(--accent); }
+
+.data-status {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+nav.tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 10px 16px 0;
+}
+nav.tabs button {
+  flex: none;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+nav.tabs button.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+main { padding: 14px 16px; }
+
+.block-banner {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+.block-banner strong { color: var(--text); }
+.deload-badge {
+  display: inline-block;
+  background: var(--warn);
+  color: #1a1300;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.cardio-box {
+  background: var(--bg-elev);
+  border: 1px solid var(--accent-dim);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+.cardio-box .label { color: var(--accent); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+
+.exercise-card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+.exercise-card.core { border-left: 3px solid var(--accent); }
+
+.exercise-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.exercise-head .name { font-weight: 600; font-size: 14.5px; }
+.exercise-head .prescribed { color: var(--text-dim); font-size: 12.5px; white-space: nowrap; margin-left: 8px; }
+.exercise-head .prescribed .rest { opacity: 0.75; }
+.exercise-note { color: var(--warn); font-size: 11.5px; margin-bottom: 8px; }
+
+table.sets { width: 100%; border-collapse: collapse; }
+table.sets th {
+  text-align: left;
+  color: var(--text-dim);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-weight: 600;
+  padding-bottom: 4px;
+}
+table.sets td { padding: 3px 4px 3px 0; }
+table.sets td.set-num { color: var(--text-dim); font-size: 13px; width: 22px; }
+
+table.sets input[type="text"], table.sets input[type="number"] {
+  width: 100%;
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 8px 6px;
+  font-size: 15px;
+  text-align: center;
+}
+table.sets input.carried { color: var(--text-dim); }
+table.sets input.carried:focus { color: var(--text); }
+
+td.done-cell { width: 34px; text-align: center; }
+input[type="checkbox"].done-check {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+
+.section-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  margin: 18px 0 8px;
+  font-weight: 700;
+}
+
+select.exercise-picker, select.week-select {
+  width: 100%;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+
+.progress-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.progress-table th { text-align: left; color: var(--text-dim); font-size: 11px; padding-bottom: 6px; }
+.progress-table td { padding: 6px 4px; border-top: 1px solid var(--border); }
+
+canvas#progressChart { width: 100%; height: 180px; background: var(--bg-elev); border-radius: var(--radius); border: 1px solid var(--border); }
+
+.empty-state { color: var(--text-dim); font-size: 13.5px; text-align: center; padding: 30px 10px; }
+
+.btn {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  width: 100%;
+  margin-bottom: 10px;
+}
+.btn.primary { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+.btn.danger { border-color: var(--danger); color: var(--danger); }
+
+.data-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
+.data-card p { color: var(--text-dim); font-size: 13px; margin: 0 0 10px; line-height: 1.5; }
+
+.save-toast {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--accent-dim);
+  color: var(--accent);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 12.5px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.save-toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ==========================================================================
+   5-MONTH ATHLETIC HYPERTROPHY PROGRAM
+   4-day Upper/Lower split (each muscle group hit 2x/week) + 1 cardio/core day.
+   Built for a returning lifter (8 yrs experience, 2 months detrained).
+   22 weeks total, split into 5 blocks with built-in deload weeks.
+   ========================================================================== */
+
+function slug(name) {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+}
+
+// Rest guidance: longer for heavy/low-rep and power work, shorter for isolation/high-rep work,
+// per rest-interval research (e.g. Schoenfeld & Grgic) showing compound/heavy work benefits from >=2min
+// while single-joint isolation work recovers fine on 60-90s without hurting hypertrophy outcomes.
+function restLabel(reps, isCore) {
+  if (isCore) return "45-60s";
+  if (reps === "AMRAP") return "2 min";
+  const n = parseInt(reps, 10);
+  if (isNaN(n)) return "90s";
+  if (n <= 6) return "2.5-3 min";
+  if (n <= 10) return "90-120s";
+  return "60-90s";
+}
+
+// Exercise shorthand: [name, sets, reps, isCore]
+function ex(name, sets, reps, isCore) {
+  return { id: slug(name), name, sets, reps, isCore: !!isCore, rest: restLabel(reps, isCore) };
+}
+
+function coreCircuit(list) {
+  return list.map((e) => ({ ...e, isCore: true, rest: restLabel(e.reps, true) }));
+}
+
+/* ---- Reusable day templates per block ---- */
+
+const BLOCKS = [
+  {
+    id: 1,
+    name: "Reactivation",
+    weeks: [1, 2],
+    deloadWeek: null,
+    summary:
+      "Rebuild movement patterns, prime joints/tendons, and re-establish mind-muscle connection after the 2-month layoff. Keep loads conservative (RPE 6-7) even if it feels light — this is what lets you push hard safely from week 3 on.",
+    cardio: "20-25 min steady-state (Zone 2: bike, incline walk, or row) — conversational pace.",
+    cardioCore: coreCircuit([ex("Plank", 3, "45s"), ex("Bicycle Crunch", 3, "20"), ex("Superman Hold", 3, "20s")]),
+    days: {
+      upperA: [
+        ex("Barbell Bench Press", 3, "12"),
+        ex("Seated DB Shoulder Press", 3, "12"),
+        ex("Lat Pulldown", 3, "12"),
+        ex("Seated Cable Row", 3, "12"),
+        ex("Cable Triceps Pushdown", 3, "15"),
+        ex("DB Lateral Raise", 3, "15"),
+        ex("Hammer Curl", 3, "12"),
+        ...coreCircuit([ex("Plank", 3, "45s"), ex("Cable Crunch", 3, "15")]),
+      ],
+      lowerA: [
+        ex("Back Squat (light)", 3, "12"),
+        ex("Leg Press", 3, "12"),
+        ex("Walking Lunge", 3, "12/leg"),
+        ex("Seated Leg Curl", 3, "15"),
+        ex("Leg Press Calf Press (R)", 3, "15"),
+        ex("Leg Press Calf Press (L)", 3, "15"),
+        ...coreCircuit([ex("Hanging Knee Raise", 3, "12")]),
+      ],
+      upperB: [
+        ex("Incline DB Press", 3, "12"),
+        ex("Pull-Up (assisted if needed)", 3, "AMRAP"),
+        ex("Single-Arm DB Row", 3, "12/side"),
+        ex("Face Pull", 3, "15"),
+        ex("EZ Bar Curl", 3, "12"),
+        ex("Overhead Triceps Extension", 3, "12"),
+        ex("Cable Lateral Raise", 3, "15"),
+        ex("Cable Fly", 3, "15"),
+        ...coreCircuit([ex("Russian Twist", 3, "20")]),
+      ],
+      lowerB: [
+        ex("Romanian Deadlift", 3, "12"),
+        ex("Hip Thrust", 3, "12"),
+        ex("Leg Extension", 3, "15"),
+        ex("Seated Leg Curl", 3, "12"),
+        ex("Leg Press Calf Press (R)", 3, "15"),
+        ex("Leg Press Calf Press (L)", 3, "15"),
+        ...coreCircuit([ex("Side Plank", 3, "30s/side")]),
+      ],
+    },
+  },
+  {
+    id: 2,
+    name: "Hypertrophy Foundation",
+    weeks: [3, 8],
+    deloadWeek: 8,
+    summary:
+      "Main volume-accumulation block. Main lifts 4x8-10, accessories 3x10-12, RPE 7-8. Add weight whenever you hit the top of the rep range on all sets. Week 8 is a deload — cut sets and load back to let the accumulated fatigue dissipate.",
+    cardio: "Intervals: 10 rounds of 30s hard / 90s easy on bike or rower.",
+    cardioCore: coreCircuit([ex("Weighted Plank", 3, "40s"), ex("Cable Crunch", 3, "15"), ex("Russian Twist (weighted)", 3, "20")]),
+    days: {
+      upperA: [
+        ex("Barbell Bench Press", 4, "8-10"),
+        ex("Weighted Pull-Up", 4, "8-10"),
+        ex("Seated DB Shoulder Press", 3, "10-12"),
+        ex("Barbell Row", 3, "10-12"),
+        ex("Dips", 3, "10-12"),
+        ex("DB Lateral Raise", 3, "12-15"),
+        ex("Hammer Curl", 3, "10-12"),
+        ...coreCircuit([ex("Cable Crunch", 3, "15"), ex("Hanging Leg Raise", 3, "12")]),
+      ],
+      lowerA: [
+        ex("Back Squat", 4, "8-10"),
+        ex("Bulgarian Split Squat", 3, "10/leg"),
+        ex("Leg Press", 3, "12"),
+        ex("Leg Extension", 3, "15"),
+        ex("Leg Press Calf Press (R)", 4, "12"),
+        ex("Leg Press Calf Press (L)", 4, "12"),
+        ...coreCircuit([ex("Weighted Plank", 3, "45s")]),
+      ],
+      upperB: [
+        ex("Incline Barbell/DB Press", 4, "8-10"),
+        ex("Chest-Supported Row", 4, "8-10"),
+        ex("Arnold Press", 3, "10-12"),
+        ex("Lat Pulldown (wide grip)", 3, "12"),
+        ex("Barbell Curl", 3, "10-12"),
+        ex("Skull Crushers", 3, "10-12"),
+        ex("Cable Lateral Raise", 3, "12-15"),
+        ex("Cable Fly", 3, "12-15"),
+        ...coreCircuit([ex("Ab Wheel Rollout", 3, "10")]),
+      ],
+      lowerB: [
+        ex("Deadlift (conventional/trap bar)", 4, "6-8"),
+        ex("Hip Thrust", 3, "10-12"),
+        ex("Seated Leg Curl", 3, "12"),
+        ex("Walking Lunge", 3, "10/leg"),
+        ex("Leg Press Calf Press (R)", 3, "15"),
+        ex("Leg Press Calf Press (L)", 3, "15"),
+        ...coreCircuit([ex("Hanging Windshield Wipers", 3, "10/side")]),
+      ],
+    },
+  },
+  {
+    id: 3,
+    name: "Hypertrophy + Strength",
+    weeks: [9, 14],
+    deloadWeek: 14,
+    summary:
+      "Main lifts shift heavier (5x5-6) to build raw strength while accessories stay in hypertrophy range (3x8-12). RPE ~8. This is where absolute strength starts driving the athletic look. Week 14 is a deload.",
+    cardio: "Assault bike / hill sprints: 8 rounds of 20s all-out / 100s easy.",
+    cardioCore: coreCircuit([ex("Hanging Leg Raise", 3, "15"), ex("Ab Wheel Rollout", 3, "12"), ex("Side Plank", 3, "40s/side")]),
+    days: {
+      upperA: [
+        ex("Bench Press", 5, "5"),
+        ex("Weighted Pull-Up", 4, "6-8"),
+        ex("Push Press", 3, "6"),
+        ex("Barbell Row", 4, "8"),
+        ex("Weighted Dips", 3, "10"),
+        ex("Cable Lateral Raise", 3, "15"),
+        ex("Hammer Curl", 3, "10"),
+        ...coreCircuit([ex("Hanging Leg Raise", 3, "15"), ex("Cable Woodchopper", 3, "12/side")]),
+      ],
+      lowerA: [
+        ex("Back Squat", 5, "5"),
+        ex("Front Squat or Bulgarian Split Squat", 3, "8"),
+        ex("Leg Press", 3, "12"),
+        ex("Leg Extension", 3, "15"),
+        ex("Leg Press Calf Press (R)", 4, "10"),
+        ex("Leg Press Calf Press (L)", 4, "10"),
+        ...coreCircuit([ex("Ab Wheel Rollout", 3, "12")]),
+      ],
+      upperB: [
+        ex("Incline Press", 4, "8"),
+        ex("Pendlay Row", 4, "6"),
+        ex("DB Shoulder Press", 3, "10"),
+        ex("Pull-Up (wide grip)", 3, "AMRAP"),
+        ex("Barbell Curl", 3, "10"),
+        ex("Close-Grip Bench Press", 3, "8"),
+        ex("DB Lateral Raise", 3, "15"),
+        ex("Cable Fly", 3, "12"),
+        ...coreCircuit([ex("Cable Crunch", 3, "15")]),
+      ],
+      lowerB: [
+        ex("Deadlift", 5, "5"),
+        ex("Hip Thrust", 4, "8"),
+        ex("Seated Leg Curl", 3, "12"),
+        ex("Walking Lunge", 3, "10/leg"),
+        ex("Leg Press Calf Press (R)", 3, "15"),
+        ex("Leg Press Calf Press (L)", 3, "15"),
+        ...coreCircuit([ex("Weighted Side Plank", 3, "30s/side")]),
+      ],
+    },
+  },
+  {
+    id: 4,
+    name: "Athletic Peak",
+    weeks: [15, 20],
+    deloadWeek: 20,
+    summary:
+      "Explosive/power work layered on top of continued strength and hypertrophy work — this is what separates 'big' from 'athletic'. Keep main lifts heavy but low-fatigue, accessories moderate. Week 20 is a deload heading into the finisher block.",
+    cardio: "Sprint intervals: 10x100m sprints (or 8x400m row) with full recovery.",
+    cardioCore: coreCircuit([ex("Med Ball Slam", 3, "12"), ex("Hanging Windshield Wipers", 3, "10/side"), ex("Weighted Plank", 3, "45s")]),
+    days: {
+      upperA: [
+        ex("Bench Press", 5, "5"),
+        ex("Explosive Push-Up / Med Ball Chest Pass", 3, "8"),
+        ex("Weighted Pull-Up", 4, "6"),
+        ex("Single-Arm DB Row", 3, "10/side"),
+        ex("DB Push Press", 3, "8"),
+        ex("DB Lateral Raise", 3, "15"),
+        ex("Cable Triceps Pushdown", 3, "12"),
+        ...coreCircuit([ex("Med Ball Slam", 3, "10"), ex("Hanging Leg Raise", 3, "15")]),
+      ],
+      lowerA: [
+        ex("Box Squat / Back Squat", 5, "5"),
+        ex("Box Jump", 4, "5"),
+        ex("Bulgarian Split Squat", 3, "8/leg"),
+        ex("Leg Extension", 3, "15"),
+        ex("Leg Press Calf Press (R)", 4, "10"),
+        ex("Leg Press Calf Press (L)", 4, "10"),
+        ...coreCircuit([ex("Ab Wheel Rollout", 3, "12")]),
+      ],
+      upperB: [
+        ex("Incline DB Press", 4, "8"),
+        ex("Pull-Up", 4, "AMRAP"),
+        ex("DB Snatch / Kettlebell Swing", 3, "10/side"),
+        ex("Face Pull", 3, "15"),
+        ex("Barbell Curl", 3, "10"),
+        ex("Skull Crusher", 3, "10"),
+        ex("Cable Lateral Raise", 3, "15"),
+        ex("Cable Fly", 3, "12"),
+        ...coreCircuit([ex("Cable Woodchopper", 3, "12/side")]),
+      ],
+      lowerB: [
+        ex("Deadlift", 5, "3"),
+        ex("Broad Jump", 4, "5"),
+        ex("Hip Thrust", 3, "10"),
+        ex("Weighted Walking Lunge", 3, "10/leg"),
+        ex("Leg Press Calf Press (R)", 3, "15"),
+        ex("Leg Press Calf Press (L)", 3, "15"),
+        ...coreCircuit([ex("Hanging Windshield Wipers", 3, "10/side")]),
+      ],
+    },
+  },
+  {
+    id: 5,
+    name: "Finisher & Retest",
+    weeks: [21, 22],
+    deloadWeek: null,
+    summary:
+      "Week 21: one more peak week at moderate-high effort. Week 22: retest Bench/Squat/Deadlift/OHP for a 3-5RM to measure the strength you've built, keep accessories light, and take comparison photos/measurements against day 1. From here, either repeat the cycle (Block 2 onward) at your new baseline or shift to a maintenance split.",
+    cardio: "Choose your own — this week is about testing, not fatigue. 20 min easy Zone 2 + mobility.",
+    cardioCore: coreCircuit([ex("Plank", 3, "60s"), ex("Cable Crunch", 3, "15"), ex("Russian Twist", 3, "20")]),
+    days: {
+      upperA: [
+        ex("Bench Press", 4, "5"),
+        ex("Weighted Pull-Up", 3, "6"),
+        ex("Seated DB Shoulder Press", 3, "10"),
+        ex("Barbell Row", 3, "10"),
+        ex("Cable Triceps Pushdown", 3, "12"),
+        ex("DB Lateral Raise", 3, "15"),
+        ex("Hammer Curl", 3, "10"),
+        ...coreCircuit([ex("Hanging Leg Raise", 3, "15")]),
+      ],
+      lowerA: [
+        ex("Back Squat", 4, "5"),
+        ex("Leg Press", 3, "10"),
+        ex("Bulgarian Split Squat", 3, "8/leg"),
+        ex("Leg Press Calf Press (R)", 3, "12"),
+        ex("Leg Press Calf Press (L)", 3, "12"),
+        ...coreCircuit([ex("Ab Wheel Rollout", 3, "10")]),
+      ],
+      upperB: [
+        ex("Overhead Press", 4, "5"),
+        ex("Pull-Up", 3, "AMRAP"),
+        ex("Incline DB Press", 3, "10"),
+        ex("Chest-Supported Row", 3, "10"),
+        ex("Barbell Curl", 3, "10"),
+        ex("Skull Crushers", 3, "10"),
+        ex("Cable Lateral Raise", 3, "15"),
+        ex("Cable Fly", 3, "12"),
+        ...coreCircuit([ex("Cable Crunch", 3, "15")]),
+      ],
+      lowerB: [
+        ex("Deadlift", 4, "3-5"),
+        ex("Hip Thrust", 3, "10"),
+        ex("Walking Lunge", 3, "10/leg"),
+        ex("Leg Press Calf Press (R)", 3, "12"),
+        ex("Leg Press Calf Press (L)", 3, "12"),
+        ...coreCircuit([ex("Side Plank", 3, "30s/side")]),
+      ],
+    },
+  },
+];
+
+const DAY_LABELS = {
+  upperA: "Upper Body A",
+  lowerA: "Lower Body A",
+  upperB: "Upper Body B",
+  lowerB: "Lower Body B",
+  cardio: "Cardio + Core",
+};
+
+const DAY_ORDER = ["upperA", "lowerA", "upperB", "lowerB", "cardio"];
+
+function deloadExercise(e) {
+  if (e.reps === "AMRAP") {
+    return { ...e, sets: Math.max(2, e.sets - 1), note: "Deload — stop well short of failure" };
+  }
+  return { ...e, sets: 2, note: "Deload — ~35-40% lighter, RPE 5-6" };
+}
+
+function getBlockForWeek(weekNum) {
+  return BLOCKS.find((b) => weekNum >= b.weeks[0] && weekNum <= b.weeks[1]);
+}
+
+// Returns { weekNum, block, isDeload, days: { upperA:[...], ..., cardio: {exercises, cardioPrescription} } }
+function getWeekData(weekNum) {
+  const block = getBlockForWeek(weekNum);
+  if (!block) return null;
+  const isDeload = block.deloadWeek === weekNum;
+
+  const days = {};
+  DAY_ORDER.forEach((key) => {
+    if (key === "cardio") {
+      days.cardio = (block.cardioCore || []).map((e) => ({ ...e }));
+      return;
+    }
+    const template = block.days[key];
+    days[key] = isDeload ? template.map(deloadExercise) : template.map((e) => ({ ...e }));
+  });
+
+  return {
+    weekNum,
+    blockId: block.id,
+    blockName: block.name,
+    blockSummary: block.summary,
+    isDeload,
+    cardioPrescription: block.cardio,
+    days,
+  };
+}
+
+const TOTAL_WEEKS = 22;
+
+function getAllExerciseNames() {
+  const names = new Map();
+  BLOCKS.forEach((block) => {
+    DAY_ORDER.forEach((key) => {
+      if (key === "cardio") {
+        (block.cardioCore || []).forEach((e) => names.set(e.id, e.name));
+        return;
+      }
+      (block.days[key] || []).forEach((e) => names.set(e.id, e.name));
+    });
+  });
+  return Array.from(names.entries()).map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
+}
+/* ==========================================================================
+   App state, storage, and rendering for the workout tracker.
+   ========================================================================== */
+
+const LS_WEEK = "wt_currentWeek";
+const LS_DAY = "wt_currentDay";
+const LS_LOGS = "wt_logs";
+const LS_SAVED_AT = "wt_savedAt";
+
+let LOGS = {};
+let LAST_SAVED = null;
+let state = { week: 1, day: "upperA", view: "day" };
+
+/* ---- IndexedDB backup mirror ----
+   localStorage is the primary store, but some contexts (in-app browsers,
+   storage eviction) clear it. Every save is mirrored to IndexedDB, and if
+   localStorage comes up empty at boot we restore from the mirror. */
+
+const IDB_NAME = "wt_backup";
+const IDB_STORE = "kv";
+
+function idbOpen() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function idbSet(key, value) {
+  return idbOpen()
+    .then(
+      (db) =>
+        new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(value, key);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        })
+    )
+    .catch(() => {});
+}
+
+function idbGet(key) {
+  return idbOpen()
+    .then(
+      (db) =>
+        new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const rq = tx.objectStore(IDB_STORE).get(key);
+          rq.onsuccess = () => resolve(rq.result);
+          rq.onerror = () => reject(rq.error);
+        })
+    )
+    .catch(() => undefined);
+}
+
+function loadLogs() {
+  try {
+    LOGS = JSON.parse(localStorage.getItem(LS_LOGS)) || {};
+    LAST_SAVED = parseInt(localStorage.getItem(LS_SAVED_AT), 10) || null;
+  } catch (e) {
+    LOGS = {};
+  }
+}
+
+function saveLogs() {
+  LAST_SAVED = Date.now();
+  try {
+    localStorage.setItem(LS_LOGS, JSON.stringify(LOGS));
+    localStorage.setItem(LS_SAVED_AT, String(LAST_SAVED));
+  } catch (e) {
+    /* storage unavailable — IndexedDB mirror below still gets the data */
+  }
+  clearTimeout(saveLogs._t);
+  saveLogs._t = setTimeout(() => idbSet("logs", { logs: LOGS, savedAt: LAST_SAVED }), 400);
+  updateDataStatus();
+}
+
+function countLoggedSets() {
+  let n = 0;
+  Object.values(LOGS).forEach((day) =>
+    Object.values(day).forEach((sets) =>
+      sets.forEach((s) => {
+        if (s.weight !== "" || s.reps !== "" || s.done) n++;
+      })
+    )
+  );
+  return n;
+}
+
+function formatWhen(ts) {
+  const d = new Date(ts);
+  const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  if (d.toDateString() === new Date().toDateString()) return `today ${time}`;
+  return `${d.toLocaleDateString([], { month: "short", day: "numeric" })} ${time}`;
+}
+
+function dataStatusText() {
+  const n = countLoggedSets();
+  if (!n) return "No sets logged on this device yet";
+  return `${n} set${n === 1 ? "" : "s"} logged · saved ${LAST_SAVED ? formatWhen(LAST_SAVED) : "earlier"}`;
+}
+
+function updateDataStatus() {
+  const el = document.getElementById("dataStatus");
+  if (el) el.textContent = dataStatusText();
+}
+
+function logKey(week, day) {
+  return `w${week}_${day}`;
+}
+
+function getDayLog(week, day) {
+  return LOGS[logKey(week, day)] || {};
+}
+
+function ensureSets(week, day, exerciseId, setsCount) {
+  const key = logKey(week, day);
+  if (!LOGS[key]) LOGS[key] = {};
+  if (!LOGS[key][exerciseId]) LOGS[key][exerciseId] = [];
+  const arr = LOGS[key][exerciseId];
+  while (arr.length < setsCount) arr.push({ weight: "", reps: "", done: false });
+  return arr;
+}
+
+function updateSet(week, day, exerciseId, setIndex, field, value) {
+  const key = logKey(week, day);
+  if (!LOGS[key]) LOGS[key] = {};
+  if (!LOGS[key][exerciseId]) LOGS[key][exerciseId] = [];
+  while (LOGS[key][exerciseId].length <= setIndex) {
+    LOGS[key][exerciseId].push({ weight: "", reps: "", done: false });
+  }
+  LOGS[key][exerciseId][setIndex][field] = value;
+  saveLogs();
+}
+
+// Look back through previous weeks (same day-type) for the most recent logged weight for a set.
+function findCarry(week, day, exerciseId, setIndex) {
+  for (let w = week - 1; w >= Math.max(1, week - 6); w--) {
+    const key = logKey(w, day);
+    const rec = LOGS[key] && LOGS[key][exerciseId];
+    if (rec && rec.length) {
+      const entry = rec[setIndex] || rec[rec.length - 1];
+      if (entry && entry.weight !== "") {
+        return { weight: entry.weight, fromWeek: w };
+      }
+    }
+  }
+  return null;
+}
+
+/* ---------------- State persistence ---------------- */
+
+function loadState() {
+  const w = parseInt(localStorage.getItem(LS_WEEK), 10);
+  state.week = Number.isFinite(w) && w >= 1 && w <= TOTAL_WEEKS ? w : 1;
+  const d = localStorage.getItem(LS_DAY);
+  state.day = DAY_ORDER.includes(d) ? d : "upperA";
+}
+
+function saveState() {
+  localStorage.setItem(LS_WEEK, String(state.week));
+  localStorage.setItem(LS_DAY, state.day);
+}
+
+/* ---------------- Rendering ---------------- */
+
+const app = document.getElementById("app");
+
+function render() {
+  const weekData = getWeekData(state.week);
+  app.innerHTML = `
+    ${renderHeader(weekData)}
+    ${renderViewTabs()}
+    <main>${renderMain(weekData)}</main>
+    <div class="save-toast" id="toast">Saved</div>
+  `;
+}
+
+function renderHeader(weekData) {
+  const pct = Math.round((state.week / TOTAL_WEEKS) * 100);
+  return `
+    <header class="top">
+      <div class="title-row">
+        <h1>Athletic Build — Week ${state.week}/${TOTAL_WEEKS}</h1>
+        <span class="phase">${weekData.blockName}${weekData.isDeload ? '<span class="deload-badge">DELOAD</span>' : ""}</span>
+      </div>
+      <div class="week-nav">
+        <button class="nav-btn" data-action="prev-week" ${state.week <= 1 ? "disabled" : ""}>&#8249;</button>
+        <select id="weekSelect">
+          ${Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1)
+            .map((n) => `<option value="${n}" ${n === state.week ? "selected" : ""}>Week ${n}</option>`)
+            .join("")}
+        </select>
+        <button class="nav-btn" data-action="next-week" ${state.week >= TOTAL_WEEKS ? "disabled" : ""}>&#8250;</button>
+      </div>
+      <div class="progress-bar"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+      <div class="data-status" id="dataStatus">${dataStatusText()}</div>
+    </header>
+  `;
+}
+
+function renderViewTabs() {
+  const tabs = [
+    { key: "day", label: "Log Workout" },
+    { key: "progress", label: "Progress" },
+    { key: "data", label: "Data" },
+  ];
+  return `
+    <nav class="tabs">
+      ${tabs.map((t) => `<button data-action="set-view" data-view="${t.key}" class="${state.view === t.key ? "active" : ""}">${t.label}</button>`).join("")}
+    </nav>
+    ${state.view === "day" ? renderDayTabs() : ""}
+  `;
+}
+
+function renderDayTabs() {
+  return `
+    <nav class="tabs">
+      ${DAY_ORDER.map((key) => `<button data-action="set-day" data-day="${key}" class="${state.day === key ? "active" : ""}">${DAY_LABELS[key]}</button>`).join("")}
+    </nav>
+  `;
+}
+
+function renderMain(weekData) {
+  if (state.view === "progress") return renderProgressView();
+  if (state.view === "data") return renderDataView();
+  return renderDayView(weekData);
+}
+
+function renderDayView(weekData) {
+  const dayKey = state.day;
+  const exercises = weekData.days[dayKey];
+  const banner = `
+    <div class="block-banner"><strong>${weekData.blockName}</strong> (weeks ${getBlockForWeek(state.week).weeks.join("-")}) — ${weekData.blockSummary}</div>
+  `;
+  const cardioBox =
+    dayKey === "cardio"
+      ? `<div class="cardio-box"><div class="label">Cardio Prescription</div>${weekData.cardioPrescription}</div>`
+      : "";
+
+  if (!exercises.length) {
+    return banner + cardioBox + `<div class="empty-state">No logged exercises for this day.</div>`;
+  }
+
+  const cards = exercises.map((e) => renderExerciseCard(dayKey, e)).join("");
+  return banner + cardioBox + cards;
+}
+
+function renderExerciseCard(dayKey, e) {
+  const setsArr = ensureSets(state.week, dayKey, e.id, e.sets);
+  const rows = setsArr
+    .map((s, i) => {
+      const carry = s.weight === "" ? findCarry(state.week, dayKey, e.id, i) : null;
+      const weightVal = s.weight !== "" ? s.weight : carry ? carry.weight : "";
+      const weightClass = s.weight === "" && carry ? "carried" : "";
+      return `
+        <tr>
+          <td class="set-num">${i + 1}</td>
+          <td>
+            <input type="text" inputmode="decimal" class="${weightClass}" placeholder="lb"
+              data-role="weight" data-day="${dayKey}" data-ex="${e.id}" data-set="${i}" value="${weightVal}">
+          </td>
+          <td>
+            <input type="text" inputmode="numeric" placeholder="${e.reps}"
+              data-role="reps" data-day="${dayKey}" data-ex="${e.id}" data-set="${i}" value="${s.reps}">
+          </td>
+          <td class="done-cell">
+            <input type="checkbox" class="done-check" data-role="done" data-day="${dayKey}" data-ex="${e.id}" data-set="${i}" ${s.done ? "checked" : ""}>
+          </td>
+        </tr>
+      `;
+    })
+    .join("");
+
+  return `
+    <div class="exercise-card ${e.isCore ? "core" : ""}">
+      <div class="exercise-head">
+        <span class="name">${e.name}</span>
+        <span class="prescribed">${e.sets} &times; ${e.reps} <span class="rest">&middot; rest ${e.rest}</span></span>
+      </div>
+      ${e.note ? `<div class="exercise-note">${e.note}</div>` : ""}
+      <table class="sets">
+        <thead><tr><th></th><th>Weight</th><th>Reps</th><th>&#10003;</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* ---------------- Progress view ---------------- */
+
+function renderProgressView() {
+  const all = getAllExerciseNames();
+  const params = new URLSearchParams();
+  const selected = state.progressExercise || all[0].id;
+  state.progressExercise = selected;
+
+  const points = [];
+  for (let w = 1; w <= TOTAL_WEEKS; w++) {
+    for (const day of DAY_ORDER) {
+      const rec = getDayLog(w, day)[selected];
+      if (rec && rec.length) {
+        const weights = rec.map((s) => parseFloat(s.weight)).filter((n) => !isNaN(n));
+        if (weights.length) {
+          points.push({ week: w, top: Math.max(...weights) });
+        }
+      }
+    }
+  }
+
+  const rows = points
+    .map((p) => `<tr><td>Week ${p.week}</td><td>${p.top} lb</td></tr>`)
+    .join("");
+
+  const chart = points.length >= 2 ? `<canvas id="progressChart" width="640" height="180"></canvas>` : "";
+
+  return `
+    <select class="exercise-picker" id="exercisePicker">
+      ${all.map((e) => `<option value="${e.id}" ${e.id === selected ? "selected" : ""}>${e.name}</option>`).join("")}
+    </select>
+    ${
+      points.length
+        ? `${chart}<table class="progress-table"><thead><tr><th>Week</th><th>Top Set</th></tr></thead><tbody>${rows}</tbody></table>`
+        : `<div class="empty-state">No logged sets yet for this exercise. Log a weight on the "Log Workout" tab and it'll show up here.</div>`
+    }
+  `;
+}
+
+function drawProgressChart() {
+  const canvas = document.getElementById("progressChart");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const selected = state.progressExercise;
+  const points = [];
+  for (let wk = 1; wk <= TOTAL_WEEKS; wk++) {
+    for (const day of DAY_ORDER) {
+      const rec = getDayLog(wk, day)[selected];
+      if (rec && rec.length) {
+        const weights = rec.map((s) => parseFloat(s.weight)).filter((n) => !isNaN(n));
+        if (weights.length) points.push({ week: wk, top: Math.max(...weights) });
+      }
+    }
+  }
+  if (points.length < 2) return;
+
+  const pad = 24;
+  const minWeek = points[0].week, maxWeek = points[points.length - 1].week;
+  const minVal = Math.min(...points.map((p) => p.top));
+  const maxVal = Math.max(...points.map((p) => p.top));
+  const xr = (wk) => pad + ((wk - minWeek) / Math.max(1, maxWeek - minWeek)) * (w - pad * 2);
+  const yr = (val) => h - pad - ((val - minVal) / Math.max(1, maxVal - minVal)) * (h - pad * 2);
+
+  ctx.strokeStyle = "#5eead4";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  points.forEach((p, i) => {
+    const x = xr(p.week), y = yr(p.top);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  ctx.fillStyle = "#5eead4";
+  points.forEach((p) => {
+    ctx.beginPath();
+    ctx.arc(xr(p.week), yr(p.top), 3, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+/* ---------------- Data view ---------------- */
+
+function renderDataView() {
+  return `
+    <div class="data-card">
+      <p>Export a backup of everything you've logged so far. Do this occasionally — browser storage can be cleared.</p>
+      <button class="btn primary" data-action="export">Export data (.json)</button>
+    </div>
+    <div class="data-card">
+      <p>Import a previously exported backup. This replaces all current logs.</p>
+      <input type="file" id="importFile" accept="application/json" style="display:none">
+      <button class="btn" data-action="import">Import data (.json)</button>
+    </div>
+    <div class="data-card">
+      <p>Clear all logged sets for Week ${state.week} only.</p>
+      <button class="btn danger" data-action="reset-week">Reset Week ${state.week}</button>
+    </div>
+    <div class="data-card">
+      <p>Wipe every logged set for the entire program. This cannot be undone.</p>
+      <button class="btn danger" data-action="reset-all">Reset all data</button>
+    </div>
+  `;
+}
+
+/* ---------------- Events ---------------- */
+
+function showToast(msg) {
+  const toast = document.getElementById("toast");
+  if (!toast) return;
+  toast.textContent = msg || "Saved";
+  toast.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toast.classList.remove("show"), 900);
+}
+
+function attachEvents() {
+  app.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-action]");
+    if (!btn) return;
+    const action = btn.dataset.action;
+
+    if (action === "prev-week" && state.week > 1) {
+      state.week--; saveState(); render(); afterRender();
+    } else if (action === "next-week" && state.week < TOTAL_WEEKS) {
+      state.week++; saveState(); render(); afterRender();
+    } else if (action === "set-view") {
+      state.view = btn.dataset.view; render(); afterRender();
+    } else if (action === "set-day") {
+      state.day = btn.dataset.day; saveState(); render(); afterRender();
+    } else if (action === "export") {
+      exportData();
+    } else if (action === "import") {
+      document.getElementById("importFile").click();
+    } else if (action === "reset-week") {
+      if (confirm(`Clear all logs for Week ${state.week}?`)) {
+        DAY_ORDER.forEach((d) => delete LOGS[logKey(state.week, d)]);
+        saveLogs(); render(); afterRender(); showToast("Week cleared");
+      }
+    } else if (action === "reset-all") {
+      if (confirm("This wipes every logged set for all 22 weeks. Continue?")) {
+        LOGS = {}; saveLogs(); render(); afterRender(); showToast("All data cleared");
+      }
+    }
+  });
+
+  app.addEventListener("change", (e) => {
+    if (e.target.id === "weekSelect") {
+      state.week = parseInt(e.target.value, 10); saveState(); render(); afterRender();
+    } else if (e.target.id === "exercisePicker") {
+      state.progressExercise = e.target.value; render(); afterRender();
+    } else if (e.target.id === "importFile") {
+      importData(e.target.files[0]);
+    } else if (e.target.dataset.role === "done") {
+      const { day, ex, set } = e.target.dataset;
+      updateSet(state.week, day, ex, parseInt(set, 10), "done", e.target.checked);
+      showToast();
+    }
+  });
+
+  app.addEventListener("input", (e) => {
+    const role = e.target.dataset.role;
+    if (role === "weight" || role === "reps") {
+      const { day, ex, set } = e.target.dataset;
+      e.target.classList.remove("carried");
+      updateSet(state.week, day, ex, parseInt(set, 10), role, e.target.value);
+      showToast();
+    }
+  });
+}
+
+function afterRender() {
+  if (state.view === "progress") drawProgressChart();
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(LOGS, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `workout-log-week${state.week}-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      LOGS = parsed;
+      saveLogs();
+      render();
+      afterRender();
+      showToast("Imported");
+    } catch (e) {
+      alert("Couldn't read that file — is it a valid export?");
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ---------------- Init ---------------- */
+
+async function init() {
+  loadState();
+  loadLogs();
+
+  // Ask the browser to exempt this site's data from storage eviction.
+  if (navigator.storage && navigator.storage.persist) {
+    try { navigator.storage.persist(); } catch (e) {}
+  }
+
+  // localStorage empty but a mirror backup exists? Restore it.
+  if (!Object.keys(LOGS).length) {
+    const backup = await idbGet("logs");
+    if (backup && backup.logs && Object.keys(backup.logs).length) {
+      LOGS = backup.logs;
+      LAST_SAVED = backup.savedAt || null;
+      try {
+        localStorage.setItem(LS_LOGS, JSON.stringify(LOGS));
+        if (LAST_SAVED) localStorage.setItem(LS_SAVED_AT, String(LAST_SAVED));
+      } catch (e) {}
+    }
+  }
+
+  attachEvents();
+  render();
+  afterRender();
+  if (Object.keys(LOGS).length && countLoggedSets()) updateDataStatus();
+}
+
+init();
+</script>
+</body>
+</html>
